@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Stock For Technician</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      min-height: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      min-height: 100vh;
+      width: 100vw;
+      background: #f0f0f0;
+      color: #33363b;
+      font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 95%; /* Increased width */
+      margin: 40px auto 0 auto;
+      padding: 32px;
+      background: #fff;
+      border-radius: 24px;
+      box-shadow: 0 8px 40px 0 #e1b38233, 0 1.5px 8px 0 #2d545e22;
+      min-height: 80vh;
+      transition: background 0.3s;
+      display: flex;
+      flex-direction: column;
+      min-height: 90vh;
+    }
+    h1 {
+      font-family: 'Orbitron', 'Roboto', sans-serif;
+      font-size: 2.6rem;
+      letter-spacing: 4px;
+      color: #2d545e;
+      text-shadow: 0 0 8px #e1b38244, 0 0 2px #fff;
+      margin-top: 0;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    h2 {
+      font-family: 'Orbitron', 'Roboto', sans-serif;
+      font-size: 1.2rem;
+      color: #e7473c;
+      letter-spacing: 2px;
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 10px;
+      text-shadow: 0 0 8px #e7473c22;
+    }
+    .designer-credit {
+      text-align: center;
+      font-family: 'Orbitron', 'Roboto', sans-serif;
+      color: #2d545e;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      margin-bottom: 24px;
+      margin-top: 0;
+      opacity: 0.85;
+    }
+    .actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+    .sci-fi-btn, input[type=file]::file-selector-button {
+      font-family: 'Orbitron', 'Roboto', sans-serif;
+      padding: 14px 32px;
+      background: linear-gradient(90deg, #e7473c 0%, #e1b382 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: 0 0 12px #e1b38244, 0 2px 8px #e7473c33;
+      transition: transform 0.1s, box-shadow 0.2s, background 0.2s, color 0.2s;
+      margin-right: 8px;
+    }
+    .sci-fi-btn:hover, input[type=file]::file-selector-button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 24px #e1b38288, 0 0 12px #e7473c77;
+      background: linear-gradient(90deg, #e1b382 0%, #e7473c 100%);
+      color: #2d545e;
+    }
+    input[type=file] {
+      color: #2d545e;
+      background: transparent;
+      border: none;
+      font-size: 1rem;
+      font-family: 'Roboto', sans-serif;
+    }
+    select {
+      font-family: 'Orbitron', 'Roboto', sans-serif;
+      padding: 14px 16px;
+      background: #f0f0f0;
+      color: #2d545e;
+      border: 2px solid #e1b382;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 0 8px #e1b38244;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    select:hover {
+      background: #e1b38222;
+      border-color: #e7473c;
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-top: 20px;
+      color: #33363b;
+      background: #fff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 0 12px #e1b38222, 0 1.5px 8px #2d545e11;
+      table-layout: auto; /* Changed to auto for better column fit */
+    }
+    th, td {
+      border-bottom: 1px solid #e1b38233;
+      padding: 12px 10px;
+      text-align: left;
+      font-size: 1rem;
+      font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    th {
+      background-color: #1a2a6c !important;
+      color: #ffffff !important;
+      text-shadow: 0 0 4px rgba(255, 255, 255, 0.6);
+      border-bottom: 2px solid #e1b382;
+      font-family: 'Orbitron', 'Roboto', sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      vertical-align: top;
+      padding-top: 5px;
+    }
+    .th-content {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+    }
+    .filter-input {
+      padding: 4px;
+      border: 1px solid #e1b382;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      color: #33363b;
+      width: calc(100% - 10px);
+    }
+    tr:nth-child(even) td {
+      background: #f0f0f0;
+    }
+    tr:nth-child(odd) td {
+      background: #fff;
+    }
+    tr:hover td {
+      background: #e1b38222;
+      color: #e7473c;
+      transition: background 0.2s, color 0.2s;
+    }
+    .no-data {
+        text-align: center;
+        padding: 40px;
+        font-size: 1.5rem;
+        color: #e7473c;
+        font-family: 'Orbitron', sans-serif;
+        letter-spacing: 2px;
+        text-shadow: 0 0 5px rgba(231, 71, 60, 0.5);
+    }
+    @media (max-width: 900px) {
+      .container { padding: 12px; }
+      table, th, td { font-size: 0.9rem; }
+      h1 { font-size: 2rem; }
+      h2 { font-size: 1rem; }
+      .filter-input { font-size: 0.8rem; }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 4px; }
+      table, th, td { font-size: 0.8rem; }
+      .actions { flex-direction: column; gap: 12px; }
+      .designer-credit { font-size: 0.95rem; margin-bottom: 14px; }
+      .filter-input { font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Stock For Technician</h1>
+    <div id="root"></div>
+  </div>
+  <script type="text/javascript">
+    const technicianLookup = {
+      "00019": "Sadiq ali ansari",
+      "00022": "Mohammed Sheesh",
+      "00055": "Abonasser Shafieullah",
+      "00057": "Obaid Alhaq Jamal",
+      "00064": "Nizam Abulkhair",
+      "00066": "Siraj Alhaqi Shafiealla",
+      "00107": "Mohammed Salem",
+      "00378": "Bir Bahadur",
+      "00454": "Eddy Ordanza Oniza",
+      "00472": "Mohammed Arshad Ansari",
+      "00626": "Shibu Babu Rimani",
+      "00631": "Mohammed Suhail Hassan",
+      "00684": "Siraj Rajan",
+      "00755": "Qamar Alim muhammad",
+      "00776": "Shams Junaid Khan",
+      "00781": "Mohammed Hassan Hassanein",
+      "00789": "Mohammed Muslim",
+      "00799": "Yousef ali Farhad",
+      "00809": "Ansar Niab Khan",
+      "00826": "Azim Ullah rahmat allah",
+      "00832": "Amit Verma",
+      "00975": "Shamshad Ali amanat",
+      "01349": "Alsayed Yasser Alsayed",
+      "01363": "Sarfaraz nasir",
+      "01367": "Jawhar Ali afdal",
+      "01368": "Ismail Khan Ibrahim",
+      "01386": "Badr Nasser Almasoud",
+      "01711": "Ibrahim Zadeh Khan",
+      "01763": "Inam khan ahsan",
+      "01804": "Sajid Ali Asghar",
+      "01805": "shadab rahim ali",
+      "01866": "liufi batrun almariu",
+      "01946": "Tabrij Ahmed Rowary",
+      "01964": "Aladin Bagozo Nara",
+      "02060": "Aboalizid Abdul Razek Mohammed",
+      "02098": "Kedar Bhadur Khatri",
+      "02115": "Wajahul Qamar",
+      "02145": "Mohammed saif abdulrahman",
+      "02147": "Intizar Ali khan",
+      "02158": "Muhamad eaziz muhamad",
+      "02219": "Amanpreet Singh Sondir",
+      "02220": "Harginder Sang Satnam",
+      "02221": "Mohd Shahid",
+      "02223": "Omar Ali Abduljabbar",
+      "02224": "Faris Ali Jahid",
+      "02225": "Mohammad Quddos",
+      "02226": "DiaaHaq Shaaban Ali",
+      "02229": "Ershad Sahzan Ahmed",
+      "02231": "Sunilal Ram Narayan",
+      "02244": "Mohamed Zafer Ansari",
+      "02245": "Mohamed Shahid Mohamed",
+      "02246": "Jishan Mokhtar Ahmed",
+      "02248": "Mohammed Khaled Ansari",
+      "02249": "Bal Kishon Rama",
+      "02296": "Ajad fasil ahmad",
+      "02299": "Mohamed Javed Safi",
+      "02300": "Ram Sanihi Lahabar",
+      "02332": "Saddam Sheikh WahabAllah",
+      "02338": "Sayed SameeAllah Hussein",
+      "02809": "Junaid Alam",
+      "02812": "Mohd Shadik",
+      "02814": "Mohammad Nauman",
+      "02820": "Sekh Suman Suman",
+      "02821": "PAL NEERAJ RAJENSRAPRASAD",
+      "02822": "SHEIKH ARISH SHAFI",
+      "02823": "MONDAL TUHIN",
+      "02824": "Mohammad Mufeej",
+      "02837": "Rampukar Yadav Lalchand Yadav",
+      "02881": "Mehtab Afroz",
+      "02918": "Sheikh Reis Naim Allah",
+      "02944": "Sachin Patel Enochil",
+      "02989": "eimad sibshi abd almohasen",
+      "03016": "Radwan",
+      "03167": "Mai Mubarak",
+      "03361": "Hussien Aldosari",
+      "03425": "Faris Ali Ahmed Atif",
+      "03495": "Faisal Hassan Al-Qahtani",
+      "03505": "Fahd Mohammed Atif",
+      "03559": "MARLO SANCHEZ CAUSAPIN",
+      "03561": "Jemboy Sahagon Blanco",
+      "03614": "D Othman Ali",
+      "03616": "Mousa Abdallah Mousa",
+      "03617": "Arzo Mia",
+      "03618": "Shawoon Ahmed",
+      "03664": "Sanjay Kumar Rai",
+      "03715": "Abeer Abdullah Fahad Al-Hamoud",
+      "03723": "MUJASSIM AHMAD",
+      "03724": "Mohammad Sujon Saidur Rahman",
+      "03740": "Padam Bahadur Rai",
+      "03741": "Hari Kishun Yadav",
+      "03769": "Ziad Fayez Dhafer Al-Shehri",
+      "03808": "MOHAMMAD SAKIB",
+      "03841": "Nazim Ghufran Ghufran Ahmed [No Incentive]",
+      "03850": "Abdulaziz Yusuf Khalifa Al-Sunaikh",
+      "03851": "Hamouda Abdullah Musa",
+      "03854": "Mad Yusef",
+      "03856": "Muhammad Awad Ahmed Al-Asmari",
+      "03868": "Ahmed Mustafa Farouk Abdel Alim",
+      "03869": "Asim Anwar Abdul Sattar",
+      "03879": "Hassan Kuber Ferror Ahmed",
+      "03885": "Hussain Farhan Hussain Muhammed",
+      "03900": "Eslam Mahmoud",
+      "03911": "Mohammed Imran",
+      "03918": "MOHSIN LEDU",
+      "03926": "Abdul Hadi Ali bin Hamza Al-Juaidan",
+      "03949": "Md sultan Islam",
+      "03953": "Wajid Mahmoud Mohamed",
+      "03984": "Rubel Islam",
+      "04009": "Mohammad Ahmed Mohammad Ibrahim",
+      "04028": "Rashed Nizam",
+      "04030": "MD BIPLOB HOSSAIN",
+      "06034": "Vinay Kumar",
+      "06035": "Dilshad mohammad zakir",
+      "06036": "Shaikh Saddam badruddin",
+      "06063": "Clem Ryan",
+      "06083": "Mohammed Marzouk Abdullah Al-Harbi",
+      "06101": "Khurshid Alam",
+      "06102": "Shaheed Wajeeh Allah",
+      "06103": "Raymarc Maganoi",
+      "06104": "FELIX ULAYON JOLONGBAYAN",
+      "06105": "Cyrus Gonzaga",
+      "06113": "Mahmoud Zein El-Sayed Shalaby",
+      "06114": "Hassan Abdel Hamid Zaki Morsi",
+      "06120": "Renante Lorva",
+      "06121": "Jephson Balquiva",
+      "06122": "Jerome Zamore",
+      "06126": "Roden Race",
+      "06150": "Abed Ali Ansari",
+      "06152": "Amer Abdullah Mohammed Al-Otaibi",
+      "06173": "Amr Eid Khalaf Arafat",
+      "06211": "Ahmed Abdulhadi Salman Al-Marzouq",
+      "06275": "Ibrahim Ahmad Ibrahim",
+      "06287": "Ahmed Fahmy",
+      "06323": "Shaikh Sameer Nura",
+      "06324": "Amir Sohail Ansari",
+      "06325": "Mohammad Iqbal Idrisi",
+      "06326": "Shaikh Athar Anwar",
+      "06346": "Turkey Al-harbi",
+      "06347": "Mohammad Essa alzahrani",
+      "06363": "Abdulrahman Alhazza",
+      "06426": "Raed Ibrahim",
+      "06489": "Sartaj Mohammad",
+      "06504": "Amar Mondal",
+      "06507": "Hassan Abdu Elazeim",
+      "06674": "Mohamed AbdElhasib",
+      "06711": "Mohammad Nabil",
+      "06712": "Mohammad Arif",
+      "06874": "Mohamed Ehsan",
+      "06923": "Mohamed Shafeq",
+      "06944": "Mahmoud Mohamed Atya",
+      "06987": "Amjad Ali",
+      "06998": "Islam Ashraf",
+      "07014": "Al-Gabalwi",
+      "07039": "MUHAMMAD YASEEN - - SAHAR GUL",
+      "07040": "BABAR ALI AHSAN MUHAMMAD",
+      "07041": "MUHAMMAD ARSLAN ABDUL RASHEED",
+      "07042": "ABDUL GHAFOOR GHULAM RASOOL",
+      "07043": "MUHAMMAD SAJID ALI NAIK AHMAD",
+      "07297": "Ziaul Rahman",
+      "07319": "Waqar Ahmad",
+      "07320": "Shahzad Iqbal",
+      "07321": "Asad Noor Nabil",
+      "07322": "Mohammad Shahzad",
+      "07323": "Umar Daraz",
+      "07337": "Khaled Muhammad Abdelaty",
+      "07338": "Sameh Ismail Mohamed",
+      "07357": "Muflih Mohammad",
+      "07365": "Mustafa Mohamed",
+      "07366": "Reda Mohamed",
+      "07367": "Ahmed Onsi Zakaria",
+      "07368": "Shawki Ali Ibrahim",
+      "07370": "Ahmed Refaat",
+      "07385": "Al-Hanouf AlMuhayya",
+      "07413": "Abdul Hamid",
+      "07436": "Karana Prince",
+      "07437": "Muhammad Kaif",
+      "07438": "Khan Imran",
+      "07511": "Moustafa Kamal",
+      "07512": "Ahmed Ibrahim",
+      "07513": "Magdy Maher Kamal",
+      "07514": "Alaa AbdulHafiz",
+      "07515": "Mohamed Ahmed",
+      "07517": "Ahmed Abdelsalam",
+      "07526": "Mohammad Fawzy",
+      "07530": "Hossam Mohamed Abdelhamid",
+      "07546": "Othman Shehata",
+      "07547": "Ehaab Ibrahim Al-sayed",
+      "07548": "Ahmed Muhammad Dandarawy",
+      "07550": "Fahad Musfer Hamad Algahtani",
+      "07589": "Mohammed Gamal",
+      "07608": "Mohamed Nasser Fathi",
+      "07609": "Islam Shaaban",
+      "07610": "Ahmed Mostafa Mohamed",
+      "07611": "Mohamed Eid Mahmoud",
+      "07612": "Mohamed Salama Mohamed",
+      "07671": "Chayan Roy",
+      "07727": "Mohamed Abdelfattah",
+      "07728": "Ahmed Fawzi Abdalla",
+      "07729": "Ayman Mohamed Elsayed",
+      "07730": "Abdelkarim Mohamed Eid",
+      "07731": "Alaa Ahmed Abdelfattah",
+      "07733": "Muhammad Ahmed Abdel Sattar",
+      "07734": "Mohamed Khalifa Abdelazim",
+      "07735": "Ahmed Youssef Ahmed",
+      "07736": "Ahmed Ebrahim Hamed",
+      "07749": "Tawfiq Ahmed Laghbi",
+      "07750": "Saad Walid Alhamod",
+      "07789": "Muhammad Arslan",
+      "07792": "Mohammd Atique",
+      "07846": "Ajaz Ahmad Samiullah",
+      "07895": "Saud Obaid Farhan",
+      "07899": "Jaber Miteb Jabir",
+      "07961": "Parvej Mahafuj Ameena",
+      "07974": "Javed Mahabub",
+      "07975": "Mohammad Ashraf",
+      "07976": "Muhammad Shahbaz",
+      "07986": "Faheem Julfekar Naseema",
+      "07987": "Atif Ullah Muhammad",
+      "07988": "Nahid Naseem",
+      "07995": "Neyyala Bhaskararao",
+      "07996": "Mohammad Sajid",
+      "08000": "Aman Khan Pathan",
+      "08022": "Arif Nazar Nazar",
+      "08029": "Salman Khan Salim Kham",
+      "08031": "Mohd Ashvad",
+      "08089": "Athif Adil Mohammad Hasania",
+      "08090": "Zaki Ahmad",
+      "08091": "Syed Shakeel",
+      "08154": "Mohammad Khairy",
+      "08139": "Yahya Ali Ahmed Madhli",
+      "08330": "Adnan Khan",
+      "08327": "Mohd Tabish Ali",
+      "08328": "Arman Ali",
+      "08335": "Mohammad Anas",
+      "08334": "Faisal",
+      "08325": "Sahil Shahid Hasan",
+      "08332": "Vasid Ali",
+      "08333": "Mohammad Atif",
+      "08324": "Daud Ali",
+      "08326": "Shahbaj Alam",
+      "08329": "Junaid Alam",
+      "08331": "Mateen Pathan",
+      "08345": "Shahbaj Alam",
+      "08347": "Mohammad Sharukh",
+      "08346": "Mohammad Ali Raza",
+      "08386": "Rayan Majed",
+      "08393": "Adil Mohd",
+      "08400": "Aadil Ahmed",
+      "08397": "Mohammad Faizi",
+      "08398": "Monu Mehtab",
+      "08408": "Ibrahim",
+      "08410": "Mana Salem",
+      "08409": "Jarallah Mohammad",
+      "08417": "Adil Saleh",
+      "08446": "Ahmad Mohammed",
+      "08448": "Mohammad Ali",
+      "08424": "Faizan Sajjad",
+      "08450": "Ismail Mohammad Ismail",
+      "08449": "Abdulrahman Mahmoud Abdulrahman Al-Zanati",
+      "08445": "Islam Muhammad Muhammad Ibrahim Juwaili",
+      "08451": "Mohammad Asim Zar Khan",
+      "08466": "Shoeb Shakeel",
+      "08476": "Yahaya Payyadi",
+      "08468": "Salim Khan",
+      "08469": "Aflah Abdul",
+      "08475": "Riyaz Ahmad",
+      "08470": "Rihan Khan",
+      "08474": "Hussain Kunju",
+      "08484": "Abdulaziz Nasser Ibrahim Dawood",
+      "50000": "Mohamed Farthoon",
+      "50001": "Mohamed Raslath",
+      "50002": "Mohamed Akram",
+      "50003": "Mohamed Fazaan",
+      "50004": "Mohamed Nawas",
+      "50005": "Mohamed Fazlul",
+      "50006": "Syed Faizan",
+      "50007": "Ahmed Shukry Mohamed",
+    };
+
+    const { useState, useEffect } = React;
+
+    function App() {
+      const [allRows, setAllRows] = useState([]);
+      const [filteredRows, setFilteredRows] = useState([]);
+      const [headers, setHeaders] = useState([]);
+      const [headerText, setHeaderText] = useState('');
+      const [locations, setLocations] = useState([]);
+      const [selectedLocation, setSelectedLocation] = useState('');
+      const [filters, setFilters] = useState({});
+
+      const removeRows = [
+        'Search name', 'Physical reserved', 'Available physical on exact dimensions',
+        'Ordered in total', 'On order', 'Ordered reserved',
+        'Available for reservation', 'Uses warehouse management processes',
+        'Product identification'
+      ];
+
+      function handleFileUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const workbook = XLSX.read(e.target.result, { type: 'array' });
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+            const json = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+
+            if (!json.length) {
+              alert("No data found in the Excel file!");
+              return;
+            }
+
+            const rawHeaders = json[0];
+            const filteredHeaders = rawHeaders.filter(h => !removeRows.includes(h));
+            setHeaders(filteredHeaders);
+
+            const rows = json.slice(1).map(row => {
+              const obj = {};
+              filteredHeaders.forEach((header) => obj[header] = row[rawHeaders.indexOf(header)]);
+              return obj;
+            });
+            setAllRows(rows);
+
+            const uniqueLocations = [...new Set(rows.map(row => row['Location']).filter(l => l))].sort();
+            setLocations(uniqueLocations);
+
+            if (uniqueLocations.length > 0) {
+              setSelectedLocation(uniqueLocations[0]);
+              // Initial filter based on location
+              const initialFiltered = rows.filter(row => row['Location'] === uniqueLocations[0] && parseFloat(row['Total available'] || 0) > 0);
+              setFilteredRows(initialFiltered);
+              updateHeaderText(uniqueLocations[0]);
+            }
+          } catch (err) {
+            alert("Error reading Excel file: " + err.message);
+            console.error(err);
+          }
+        };
+        reader.onerror = (e) => {
+          alert("Error reading file!");
+          console.error(e);
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      function updateHeaderText(location) {
+        const techName = technicianLookup[location] || 'Unknown Technician';
+        const today = new Date().toISOString().split('T')[0];
+        setHeaderText(`Stock For ${location} - ${techName} Till ${today}`);
+      }
+
+      function handleLocationChange(event) {
+        const newLocation = event.target.value;
+        setSelectedLocation(newLocation);
+        setFilters({}); // Reset filters when location changes
+        
+        const newFiltered = allRows.filter(row => row['Location'] === newLocation && parseFloat(row['Total available'] || 0) > 0);
+        setFilteredRows(newFiltered);
+        updateHeaderText(newLocation);
+      }
+
+      function handleFilterChange(e, header) {
+        const { value } = e.target;
+        setFilters(prev => ({
+          ...prev,
+          [header]: value
+        }));
+      }
+
+      useEffect(() => {
+        let currentRows = allRows.filter(row => row['Location'] === selectedLocation && parseFloat(row['Total available'] || 0) > 0);
+        
+        // Apply text filters
+        const filteredByText = currentRows.filter(row => {
+          return headers.every(header => {
+            const filterValue = filters[header];
+            if (!filterValue) return true;
+            const cellValue = String(row[header] || '').toLowerCase();
+            return cellValue.includes(filterValue.toLowerCase());
+          });
+        });
+        setFilteredRows(filteredByText);
+      }, [filters, allRows, selectedLocation, headers]);
+
+      function exportToPDF() {
+        try {
+          if (!filteredRows || filteredRows.length === 0) {
+            alert('No data to export for this location and filter!');
+            return;
+          }
+          const doc = new window.jspdf.jsPDF({ orientation: 'landscape' });
+
+          doc.setFontSize(16);
+          doc.setTextColor(45, 84, 94);
+          const pageWidth = doc.internal.pageSize.getWidth();
+          const textWidth = doc.getTextWidth(headerText);
+          const centerX = (pageWidth - textWidth) / 2;
+          doc.text(headerText, centerX, 15);
+
+          const tableData = filteredRows.map(row => headers.map(h => row[h] || ''));
+
+          doc.autoTable({
+            head: [headers],
+            body: tableData,
+            startY: 25,
+            margin: { left: 10, right: 10, top: 25, bottom: 30 },
+            styles: {
+              fontSize: 8,
+              cellPadding: 2
+            },
+            headStyles: {
+              fillColor: [26, 42, 108],
+              textColor: [255, 255, 255],
+              halign: 'center'
+            },
+            bodyStyles: {
+              halign: 'left'
+            }
+          });
+
+          const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+          const footerY = pageHeight - 15;
+          doc.setFontSize(10);
+          doc.setTextColor(51, 54, 59);
+          doc.text('VALIDATION ADMIN', 10, footerY - 5);
+          doc.text('Z11049, RIYADH', 10, footerY);
+
+          const fileName = `stock-for-${selectedLocation}.pdf`;
+          doc.save(fileName);
+        } catch (err) {
+          alert("Error exporting PDF: " + err.message);
+          console.error("PDF export error:", err);
+        }
+      }
+
+      return (
+        React.createElement('div', null,
+          React.createElement('div', { className: 'actions' },
+            React.createElement('input', { type: 'file', onChange: handleFileUpload }),
+            locations.length > 0 &&
+            React.createElement('select', { value: selectedLocation, onChange: handleLocationChange },
+              locations.map(location =>
+                React.createElement('option', { key: location, value: location },
+                  `${location} - ${technicianLookup[location] || 'Unknown'}`
+                )
+              )
+            ),
+            React.createElement('button', { className: 'sci-fi-btn', onClick: exportToPDF }, 'Export to PDF')
+          ),
+          headerText && React.createElement('h2', null, headerText),
+          headerText && React.createElement('div', { className: 'designer-credit' }, 'App Designed By : SYED SHAKEEL'),
+          filteredRows.length > 0 ? (
+            React.createElement('table', null,
+              React.createElement('thead', null,
+                React.createElement('tr', null, headers.map(h =>
+                  React.createElement('th', { key: h },
+                    React.createElement('div', { className: 'th-content' },
+                      React.createElement('span', null, h),
+                      React.createElement('input', {
+                        type: 'text',
+                        className: 'filter-input',
+                        placeholder: `Filter by ${h}...`,
+                        value: filters[h] || '',
+                        onChange: (e) => handleFilterChange(e, h)
+                      })
+                    )
+                  )
+                ))
+              ),
+              React.createElement('tbody', null,
+                filteredRows.map((row, i) =>
+                  React.createElement('tr', { key: i },
+                    headers.map((h, j) =>
+                      React.createElement('td', { key: j }, row[h])
+                    )
+                  )
+                )
+              )
+            )
+          ) : (
+            selectedLocation && React.createElement('div', { className: 'no-data' }, 'No data available for the current filter.')
+          )
+        )
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(App));
+  </script>
+</body>
+</html>
